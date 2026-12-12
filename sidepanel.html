@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScraperKing v2.0</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="ScraperKing" class="brand-logo" />
+        <div>
+          <div class="brand-title">ScraperKing</div>
+          <div class="brand-sub">Unified Extractor • v2.0</div>
+        </div>
+      </div>
+      <span class="status-pill" id="statusBadge">Pronto</span>
+    </header>
+
+    <!-- Main Tabs -->
+    <nav class="main-tabs">
+      <button class="main-tab active" data-tab="capturar">Capturar</button>
+      <button class="main-tab" data-tab="aparencia">Design &amp; CSS</button>
+      <button class="main-tab" data-tab="atividades">
+        Atividades <span class="tab-badge" id="activityCount">0</span>
+      </button>
+    </nav>
+
+    <!-- TAB: CAPTURAR -->
+    <section class="tab-panel active" id="tab-capturar">
+      <!-- Site Card -->
+      <div class="card site-card">
+        <div class="site-card-header">
+          <div class="site-info">
+            <span class="live-dot" id="liveDot"></span>
+            <div>
+              <div class="site-host" id="siteHost">Carregando...</div>
+              <div class="site-sub" id="siteTitle">Aba ativa no navegador</div>
+            </div>
+          </div>
+          <button class="icon-btn" id="btnRefresh" title="Re-escanear página">↻</button>
+        </div>
+        <div class="progress-line hidden" id="progressBar">
+          <span id="progressText">Processando...</span>
+        </div>
+      </div>
+
+      <!-- 1-Click Capture All -->
+      <div class="capture-all-box">
+        <button class="btn-capture-all" id="btnCaptureAll">
+          <span>Capturar Tudo (1 Clique)</span>
+          <small>HTML + Markdown .md + DESIGN.md + Mídias</small>
+        </button>
+        <div class="bundle-mode-row">
+          <span class="bundle-label">Saída do Capturar Tudo:</span>
+          <div class="mode-pills">
+            <button class="mode-pill active" data-bundlemode="zip">Pacote .zip</button>
+            <button class="mode-pill" data-bundlemode="separate">Arquivos soltos</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Individual Actions Grid -->
+      <div class="actions-grid">
+        <button class="btn-action btn-pink" id="btnClipMarkdown">
+          <span>Markdown (.md)</span>
+          <small>Texto limpo + YAML</small>
+        </button>
+        <button class="btn-action btn-cyan" id="btnDesignMd">
+          <span>DESIGN.md</span>
+          <small>Tokens &amp; CSS PT-BR</small>
+        </button>
+        <button class="btn-action btn-indigo" id="btnSingleFile">
+          <span>Clonar HTML</span>
+          <small>Offline SingleFile</small>
+        </button>
+        <button class="btn-action btn-emerald" id="btnBatchMedia">
+          <span>Baixar Mídias</span>
+          <small id="batchMediaLabel">Lote filtrado</small>
+        </button>
+        <button class="btn-action btn-dark" id="btnPickArea">
+          <span>Demarcar Área</span>
+          <small>Seletor visual</small>
+        </button>
+        <button class="btn-action btn-dark" id="btnCapturePage">
+          <span>Snapshot JSON</span>
+          <small>Metadados + links</small>
+        </button>
+      </div>
+
+      <!-- Quick Result Bar (shown after .md or DESIGN.md generation) -->
+      <div class="card result-card hidden" id="quickResultCard">
+        <div class="result-head">
+          <span class="result-title" id="quickResultTitle">Resultado pronto</span>
+          <div class="result-btns">
+            <button class="btn-capture-sm" id="btnCopyQuick">Copiar</button>
+            <button class="btn-capture-sm" id="btnDownloadQuick">Baixar</button>
+            <button class="text-btn" id="btnCloseQuick">✕</button>
+          </div>
+        </div>
+        <pre class="result-preview" id="quickResultPreview"></pre>
+      </div>
+
+      <!-- Sniffer & Data Card -->
+      <div class="card sniffer-card">
+        <div class="sniffer-header">
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-subtab="media" id="subtabMedia">
+              Mídias (0)
+            </button>
+            <button class="sub-tab" data-subtab="data" id="subtabData">
+              Dados (0)
+            </button>
+          </div>
+          <div class="sniffer-actions">
+            <button class="text-btn" id="btnWakeLazy" title="Rola a página para carregar imagens ocultas">Acordar Lazy</button>
+            <button class="text-btn" id="btnRescan">Re-escanear</button>
+            <button class="text-btn" id="btnClearItems">Limpar</button>
+          </div>
+        </div>
+
+        <!-- Media Size & Batch Controls -->
+        <div class="media-toolbar" id="mediaToolbar">
+          <select id="sizeFilter" class="select-sm" title="Filtrar resolução mínima">
+            <option value="0">Qualquer tamanho</option>
+            <option value="100" selected>≥ 100px (sem ícones)</option>
+            <option value="300">≥ 300px (médias/grandes)</option>
+            <option value="600">≥ 600px (alta resolução)</option>
+          </select>
+          <button class="btn-capture-sm" id="btnToggleSelectAll">Marcar todas</button>
+          <button class="btn-capture-sm" id="btnDownloadZipMedia">ZIP Mídias</button>
+        </div>
+
+        <!-- Media List -->
+        <div class="items-list" id="mediaList">
+          <div class="empty-state">Escaneando página aberta...</div>
+        </div>
+
+        <!-- Structured Data List -->
+        <div class="items-list hidden" id="dataList"></div>
+
+        <!-- Category Filters -->
+        <div class="filter-pills" id="filterPills">
+          <button class="pill active" data-filter="all">Todos (0)</button>
+          <button class="pill" data-filter="image">Imagem (0)</button>
+          <button class="pill" data-filter="video">Vídeo (0)</button>
+          <button class="pill" data-filter="audio">Áudio (0)</button>
+          <button class="pill" data-filter="other">Outro (0)</button>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="preview-box">
+          <div class="preview-header">
+            <span>Preview ao vivo</span>
+            <span class="preview-type" id="previewType">—</span>
+          </div>
+          <div class="preview-stage" id="previewStage">
+            <span class="preview-empty">Passe o mouse ou selecione um item</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capture Log -->
+      <div class="card log-card">
+        <div class="log-header">
+          <span>Log de Capturas</span>
+          <button class="text-btn" id="btnClearLog">Limpar</button>
+        </div>
+        <div class="log-list" id="captureLogList">
+          <div class="empty-state small">Nenhuma captura ainda.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: DESIGN & CSS -->
+    <section class="tab-panel" id="tab-aparencia">
+      <div class="card">
+        <div class="log-header">
+          <span>DESIGN.md &amp; Variáveis CSS (PT-BR)</span>
+          <button class="btn-capture-sm" id="btnRefreshDesign">Gerar</button>
+        </div>
+        <div class="design-actions-row">
+          <button class="btn-capture-sm" id="btnCopyCssVars">Copiar CSS :root</button>
+          <button class="btn-capture-sm" id="btnCopyDesignTab">Copiar DESIGN.md</button>
+          <button class="btn-capture-sm" id="btnDownloadDesignTab">Baixar .md</button>
+        </div>
+        <pre class="result-preview" id="designTabPreview">Clique em "Gerar" ou "DESIGN.md" para extrair o sistema visual completo da página.</pre>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Paleta de Cores Detectada (clique para copiar)</div>
+        <div class="colors-grid" id="colorsGrid">
+          <div class="empty-state">Escaneie uma página para ver as cores.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Tipografia &amp; Fontes</div>
+        <div class="fonts-list" id="fontsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Métricas de Layout</div>
+        <div class="layout-stats" id="layoutStats"></div>
+      </div>
+    </section>
+
+    <!-- TAB: ATIVIDADES -->
+    <section class="tab-panel" id="tab-atividades">
+      <div class="card">
+        <div class="log-header">
+          <span>Histórico de Atividades</span>
+          <button class="text-btn" id="btnClearActivities">Limpar</button>
+        </div>
+        <div class="log-list" id="activitiesList">
+          <div class="empty-state">Sem atividades registradas.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="lib/mini-zip.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
